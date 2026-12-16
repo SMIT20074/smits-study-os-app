@@ -1,0 +1,1 @@
+window.SMIT_FIREBASE_CONFIG = window.SMIT_FIREBASE_CONFIG || null;

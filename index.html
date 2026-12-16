@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="indigo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#09090B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Smit's Study OS">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <title>Smit's Study OS — Personal AI Study Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="./vendor/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="./vendor/katex.min.css">
+  <script defer src="./vendor/katex.min.js"></script>
+  <script defer src="./vendor/auto-render.min.js"></script>
+  <script defer src="./vendor/mermaid.min.js"></script>
+  <link rel="stylesheet" href="./css/aether.css?v=57">
+</head>
+<body>
+  <div class="ambient-halo" aria-hidden="true"></div>
+  <div class="mobile-backdrop" id="mobile-backdrop"></div>
+
+  <div class="app-shell">
+    <!-- SLEEK COLLAPSIBLE LEFT SIDEBAR RAIL -->
+    <aside class="sidebar" id="app-sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-icon">S</div>
+        <div style="min-width:0;">
+          <div class="brand-name">Smit's Study OS</div>
+          <div class="brand-tag">Personal AI · Jarvis</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-group-label">Daily Study</div>
+        <div class="nav-list" role="tablist">
+          <button type="button" class="nav-item active" data-view="command"><span class="nav-item-left">📊 Home &amp; Today</span></button>
+          <button type="button" class="nav-item" data-view="plan"><span class="nav-item-left">📅 Daily Plan &amp; To-Do</span><span class="nav-badge" id="nav-badge-plan">0/0</span></button>
+          <button type="button" class="nav-item" data-view="jarvis"><span class="nav-item-left">🎙 Ask Jarvis &amp; Debate</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-group-label">Subjects &amp; Practice</div>
+        <div class="nav-list">
+          <button type="button" class="nav-item" data-view="syllabus"><span class="nav-item-left">🧭 Subjects &amp; Revision</span><span class="nav-badge" id="nav-badge-srs">0</span></button>
+          <button type="button" class="nav-item" data-view="coding"><span class="nav-item-left">💻 Coding &amp; DSA</span></button>
+          <button type="button" class="nav-item" data-view="recall"><span class="nav-item-left">🧪 Quizzes &amp; Viva Prep</span></button>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-group-label">Focus &amp; Career</div>
+        <div class="nav-list">
+          <button type="button" class="nav-item" data-view="focus"><span class="nav-item-left">🛡️ Distraction Blocker</span></button>
+          <button type="button" class="nav-item" data-view="portfolio"><span class="nav-item-left">🧠 Projects &amp; GitHub</span></button>
+          <button type="button" class="nav-item" data-view="work"><span class="nav-item-left">💼 Work &amp; Earnings</span><span class="nav-badge" id="nav-badge-usd">$0</span></button>
+          <button type="button" class="nav-item" data-view="radar"><span class="nav-item-left">🚀 Hackathons &amp; Contests</span></button>
+          <button type="button" class="nav-item" data-view="analytics"><span class="nav-item-left">⚡ All Tools &amp; Settings</span></button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="ai-pill-card" id="ollama-pill">
+          <span class="live-dot" id="ollama-dot"></span>
+          <div style="min-width:0;flex:1;">
+            <div id="ollama-label" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Connecting...</div>
+            <div class="mono dim" style="font-size:10px;">$0 Local · Piper Voice</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-xs" id="btn-evolve-ai" style="flex:1;">⚡ Retrain AI</button>
+          <button type="button" class="btn btn-xs" id="btn-toggle-split" title="Dock Jarvis Co-Pilot">◫ Split</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN COLUMN -->
+    <div class="main-col">
+      <!-- CLEAN, ZERO-OVERFLOW 56PX TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="btn btn-sm mobile-menu-btn" id="btn-mobile-menu" aria-label="Menu">☰</button>
+          <div class="page-title" id="topbar-page-title">Home &amp; Today</div>
+          <span class="tag mono" id="clock-date">---</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-sm" id="btn-open-guide" data-action="open-guide" title="Simple 4-Step Guide to using Smit's Study OS">? Guide</button>
+          <button type="button" class="btn btn-sm" id="btn-open-cmd" title="Search all features (Cmd+J)">⌘J Search</button>
+          <div class="theme-dots" aria-label="Switch Studio Theme">
+            <button type="button" class="theme-dot active" data-theme-pick="indigo" style="background:#8B5CF6;" title="Obsidian Indigo"></button>
+            <button type="button" class="theme-dot" data-theme-pick="higgsfield" style="background:#CCFF00;" title="Higgsfield Noir"></button>
+            <button type="button" class="theme-dot" data-theme-pick="carbon" style="background:#0A84FF;" title="Apple Carbon"></button>
+            <button type="button" class="theme-dot" data-theme-pick="rose" style="background:#F43F5E;" title="Crimson Studio"></button>
+          </div>
+          <button type="button" class="btn btn-sm" id="btn-toggle-simple-mobile" data-action="toggle-mobile-simple" title="Switch Simple 4-Tab Phone Mode / Full Studio">📱 Simple</button>
+          <button type="button" class="btn btn-sm" id="btn-open-phone" title="24/7 Phone, Cloud Sync & Android Setup">☁️ Phone</button>
+          <button type="button" class="btn btn-sm btn-primary" id="btn-open-voice" title="Talk to Jarvis (Cmd+K)">🎙 Talk to Jarvis</button>
+        </div>
+      </header>
+
+      <!-- MAIN STAGE + OPTIONAL SPLIT JARVIS CO-PILOT -->
+      <div class="stage-wrapper">
+        <main class="workspace-stage" id="workspace-stage" tabindex="-1">
+          <div class="view-container" id="view-root"></div>
+        </main>
+
+        <aside class="split-jarvis-pane" id="split-jarvis-pane" aria-label="Split-Screen Jarvis Co-Pilot">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong class="accent" style="font-size:13px;">Æ Jarvis Co-Pilot</strong>
+            <button type="button" class="btn btn-xs" id="btn-close-split">✕</button>
+          </div>
+          <div id="split-chat-log" class="chat-stream-box" style="padding:10px;font-size:12.5px;"></div>
+          <form id="split-chat-form" style="display:flex;gap:6px;">
+            <input id="split-chat-input" class="input" placeholder="Ask Jarvis anything..." required>
+            <button type="submit" class="btn btn-sm btn-primary">↵</button>
+          </form>
+        </aside>
+      </div>
+
+      <!-- COMPACT 5-TAB ANDROID PHONE BOTTOM BAR (Today · Jarvis · Focus · + Log · All Apps) -->
+      <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Phone Navigation">
+        <button type="button" class="m-nav-btn active" data-action="set-mobile-tab" data-mtab="today" aria-current="page">
+          <span class="m-nav-ico" aria-hidden="true">📅</span><span>Today</span>
+        </button>
+        <button type="button" class="m-nav-btn" data-action="set-mobile-tab" data-mtab="jarvis">
+          <span class="m-nav-ico" aria-hidden="true">🎙</span><span>Jarvis</span>
+        </button>
+        <button type="button" class="m-nav-btn" data-action="set-mobile-tab" data-mtab="focus">
+          <span class="m-nav-ico" aria-hidden="true">🛡️</span><span>Focus</span>
+        </button>
+        <button type="button" class="m-nav-btn" data-action="set-mobile-tab" data-mtab="log">
+          <span class="m-nav-ico" aria-hidden="true">➕</span><span>+ Log</span>
+        </button>
+        <button type="button" class="m-nav-btn" data-action="set-mobile-tab" data-mtab="apps">
+          <span class="m-nav-ico" aria-hidden="true">⚡</span><span>Apps</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- MODAL: JARVIS NEURAL VOICE CORE -->
+  <dialog id="voice-dialog" closedby="any" aria-labelledby="voice-dialog-title">
+    <div class="dialog-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <h1 id="voice-dialog-title" style="margin:0;font-size:18px;font-weight:800;">J.A.R.V.I.S. Neural Voice Core</h1>
+          <div class="mono dim" style="font-size:11px;">Piper Neural Voice · Barge-In Interrupt · Unlimited Local Ollama</div>
+        </div>
+        <button type="button" class="btn btn-xs" id="btn-close-voice">Esc</button>
+      </div>
+
+      <div style="display:flex;justify-content:center;">
+        <div class="sub-tabs" id="voice-mode-pills">
+          <button type="button" class="sub-tab active" data-vmode="voice">🎙 Assistant</button>
+          <button type="button" class="sub-tab" data-vmode="debate">⚔️ Debate</button>
+          <button type="button" class="sub-tab" data-vmode="plan">📅 Dictate Plan</button>
+          <button type="button" class="sub-tab" data-vmode="flashcards">⚡ Flashcards</button>
+          <button type="button" class="sub-tab" data-vmode="nightly">🌙 Check-In</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-2);">
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="voice-whisper-chk" checked> Local Metal Whisper STT</label>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="voice-handsfree" checked> Continuous</label>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="voice-piper-chk" checked> Piper Neural Voice</label>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" id="voice-wakeword-chk"> Wake Word</label>
+      </div>
+
+      <div class="orb-stage" id="modal-orb-stage" style="width:190px;height:190px;">
+        <canvas id="modal-orb-canvas"></canvas>
+      </div>
+      <div class="mono accent" id="voice-modal-status" style="text-align:center;font-size:11px;">TAP ORB OR START LISTENING</div>
+
+      <div id="voice-live-text" class="voice-subtitle-cinema">
+        Say your plan, chapter count, distraction limit, or start an English debate.
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="btn-voice-mic" autofocus>🎙 Start / Barge-In</button>
+        <button type="button" class="btn btn-danger" id="btn-voice-stop-tts">🔇 Stop</button>
+        <input type="text" id="voice-text-fallback" class="input" placeholder="Or type and press Enter..." style="flex:1;min-width:160px;">
+        <button type="button" class="btn btn-soft" id="btn-voice-send">Send</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: COMMAND PALETTE (Cmd+J) -->
+  <dialog id="cmd-dialog" closedby="any" aria-labelledby="cmd-title">
+    <div class="dialog-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h1 id="cmd-title" style="margin:0;font-size:15px;font-weight:700;">⌘ Command Palette — Jump to Any of 100 Features</h1>
+        <button type="button" class="btn btn-xs" id="btn-close-cmd">Esc</button>
+      </div>
+      <input id="cmd-search-input" class="input" placeholder="Search (e.g., FSRS, Code Runner, Vision, Council, Math Lock, Backup, LoRA)..." autofocus>
+      <div class="cmd-list" id="cmd-results-list"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: MATH-LOCK UNLOCK CHALLENGE -->
+  <dialog id="mathlock-dialog" closedby="any" aria-labelledby="mathlock-title">
+    <div class="dialog-body">
+      <h1 id="mathlock-title" class="bad" style="margin:0;font-size:17px;font-weight:800;">🔐 Math-Lock Friction Challenge</h1>
+      <div class="muted" style="font-size:12.5px;">Solve all 3 Linear Algebra, Calculus &amp; Python problems to unlock a paused app early.</div>
+      <form id="mathlock-form" style="display:flex;flex-direction:column;gap:10px;">
+        <div id="mathlock-questions" class="list-stack"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn" id="btn-cancel-mathlock">Stay Focused</button>
+          <button type="submit" class="btn btn-primary">Verify &amp; Unlock</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL: CONNECT PHONE (QR + SECURE HTTPS + PIN) -->
+  <dialog id="phone-dialog" closedby="any" aria-labelledby="phone-dialog-title">
+    <div class="dialog-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h1 id="phone-dialog-title" style="margin:0;font-size:17px;font-weight:800;">📱 Connect Your Phone</h1>
+        <button type="button" class="btn btn-xs" id="btn-close-phone">Esc</button>
+      </div>
+      <div id="phone-connect-body" class="list-stack"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: REMOTE PHONE PIN LOCK -->
+  <dialog id="pin-dialog" closedby="none" aria-labelledby="pin-dialog-title">
+    <div class="dialog-body" style="text-align:center;">
+      <div class="brand-icon" style="margin:0 auto;width:44px;height:44px;font-size:20px;">S</div>
+      <h1 id="pin-dialog-title" style="margin:0;font-size:18px;font-weight:800;">Smit's Study OS Lock</h1>
+      <div class="muted" style="font-size:12.5px;">Enter your 6-digit PIN shown on your Mac to unlock this device for 30 days.</div>
+      <form id="pin-unlock-form" style="display:flex;flex-direction:column;gap:10px;max-width:260px;margin:0 auto;width:100%;">
+        <input id="pin-unlock-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="10" class="input mono" style="text-align:center;font-size:22px;letter-spacing:0.25em;" placeholder="••••••" autofocus required>
+        <div id="pin-unlock-err" class="bad mono" style="font-size:11.5px;min-height:16px;"></div>
+        <button type="submit" class="btn btn-primary">🔓 Unlock</button>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- MODAL: SIMPLE 4-STEP QUICK GUIDE -->
+  <dialog id="guide-dialog" closedby="any" aria-labelledby="guide-title">
+    <div class="dialog-body" style="max-width:520px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h2 id="guide-title" style="margin:0;font-size:17px;font-weight:800;">How to Use Smit's Study OS (4 Easy Steps)</h2>
+          <div class="muted" style="font-size:12px;">Everything is 100% yours, free, and synced across Mac &amp; Android.</div>
+        </div>
+        <button type="button" class="btn btn-xs" data-action="close-guide">✕</button>
+      </div>
+      <div class="list-stack" style="gap:10px;">
+        <div class="item-row">
+          <div><strong>1. Add Your Day's Plan</strong><div class="muted" style="font-size:12px;">Type what you want to finish in <em>Today's Study Schedule</em>, or tap <strong>🎙 Talk to Jarvis</strong> and just speak your plan out loud.</div></div>
+        </div>
+        <div class="item-row">
+          <div><strong>2. Start Your Top Floating Timer</strong><div class="muted" style="font-size:12px;">Click <strong>▶ Start Focus</strong> on the floating timer at the top of your screen (click <strong>S⚡</strong> in your Mac menu bar anytime to show/hide it). Hit <strong>✓ Log</strong> when done to record real study hours.</div></div>
+        </div>
+        <div class="item-row">
+          <div><strong>3. Track Subjects, Coding &amp; Distractions</strong><div class="muted" style="font-size:12px;">Add your semester subjects in <strong>Subjects &amp; Revision</strong>, log coding problems in <strong>Coding &amp; DSA</strong>, and set app limits in <strong>Distraction Blocker</strong>.</div></div>
+        </div>
+        <div class="item-row">
+          <div><strong>4. Auto-Synced to Your Android Phone 24/7</strong><div class="muted" style="font-size:12px;">Every plan, task, and logged hour syncs automatically to your phone app — even when your MacBook is closed.</div></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-sm btn-primary" data-action="close-guide">Got it, let's go →</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: NOVA LIVING AI STUDY PET (BOSS BATTLES & SKIN SHOP) -->
+  <dialog id="pet-dialog" closedby="any" aria-label="NOVA Study Companion">
+    <div class="dialog-body" id="pet-modal-body" style="max-width:620px;gap:14px;"></div>
+  </dialog>
+
+  <script src="./js/firebase_config.js?v=57"></script>
+  <script src="./js/cloud_engine.js?v=61"></script>
+  <script src="./js/sfx.js?v=57"></script>
+  <script src="./js/orb3d.js?v=57"></script>
+  <script src="./js/charts.js?v=57"></script>
+  <script src="./js/webgl_engine.js?v=57"></script>
+  <script src="./js/pet.js?v=57"></script>
+  <script src="./js/modules_v3.js?v=57"></script>
+  <script src="./js/modules.js?v=61"></script>
+  <script src="./js/mobile_mode.js?v=60"></script>
+  <script src="./js/app.js?v=61"></script>
+</body>
+</html>
